@@ -1,7 +1,7 @@
 # erbstart with Docker, behind a Traefik that is running already. The guide: docs/en/installation.md
 services:
   erbstart:
-    image: ghcr.io/erblab/erbstart:0.8.0
+    image: ghcr.io/erblab/erbstart:0.9.0
     restart: unless-stopped
     environment:
       # Language of the start page and of the login: en or hu.

@@ -40,7 +40,7 @@ The name of the folder matters: Docker names the place of your data after it. If
 # erbstart with Docker, reached directly. The guide: docs/en/installation.md
 services:
   erbstart:
-    image: ghcr.io/erblab/erbstart:0.8.0
+    image: ghcr.io/erblab/erbstart:0.9.0
     restart: unless-stopped
     ports:
       - "80:80"
@@ -178,12 +178,12 @@ apt update
 apt install -y unzip nginx php-fpm php-cli php-sqlite3 php-intl php-mbstring php-xml
 ```
 
-**2.** Download `erbstart-0.8.0.zip` and `SHA256SUMS` from the [releases](https://github.com/erblab/erbstart/releases) into the folder `/root`. Then check it, unpack it, and make the folder of the data:
+**2.** Download `erbstart-0.9.0.zip` and `SHA256SUMS` from the [releases](https://github.com/erblab/erbstart/releases) into the folder `/root`. Then check it, unpack it, and make the folder of the data:
 
 ```bash
 cd /root
 sha256sum -c SHA256SUMS
-unzip -q erbstart-0.8.0.zip -d /var/www
+unzip -q erbstart-0.9.0.zip -d /var/www
 chown -R www-data:www-data /var/www/erbstart/storage
 install -d -o www-data -g www-data -m 750 /var/lib/erbstart
 ```
@@ -236,7 +236,7 @@ runuser -u www-data -- php artisan erbstart:admin
 ```bash
 cd /root
 sha256sum -c SHA256SUMS
-unzip -q erbstart-0.8.0.zip -d /var/www/erbstart-new
+unzip -q erbstart-0.9.0.zip -d /var/www/erbstart-new
 chown -R www-data:www-data /var/www/erbstart-new/erbstart/storage
 rm -rf /var/www/erbstart-old
 mv /var/www/erbstart /var/www/erbstart-old
@@ -374,7 +374,7 @@ Several addresses are separated by commas, and a network can be written too (`19
 # erbstart with Docker, behind a Traefik that is running already. The guide: docs/en/installation.md
 services:
   erbstart:
-    image: ghcr.io/erblab/erbstart:0.8.0
+    image: ghcr.io/erblab/erbstart:0.9.0
     restart: unless-stopped
     environment:
       # Language of the start page and of the login: en or hu.

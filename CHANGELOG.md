@@ -2,7 +2,7 @@
 
 The newest version is at the top. The numbers mean: first a change that needs your attention, then new features, then corrections.
 
-## Unreleased
+## 0.9.0 — 2026-12-24
 
 - Under the login a link leads back to the start page.
 - One of the packages inside is newer, because a security flaw was found in the earlier one. The program did not use the part that was affected.

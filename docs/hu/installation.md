@@ -40,7 +40,7 @@ A mappa neve számít: a Docker erről nevezi el az adataid helyét. Ha később
 # erbstart with Docker, reached directly. The guide: docs/en/installation.md
 services:
   erbstart:
-    image: ghcr.io/erblab/erbstart:0.8.0
+    image: ghcr.io/erblab/erbstart:0.9.0
     restart: unless-stopped
     ports:
       - "80:80"
@@ -178,12 +178,12 @@ apt update
 apt install -y unzip nginx php-fpm php-cli php-sqlite3 php-intl php-mbstring php-xml
 ```
 
-**2.** Töltsd le az `erbstart-0.8.0.zip` és a `SHA256SUMS` fájlt a [kiadások](https://github.com/erblab/erbstart/releases) közül a `/root` mappába. Utána ellenőrizd, csomagold ki, és készítsd el az adatok mappáját:
+**2.** Töltsd le az `erbstart-0.9.0.zip` és a `SHA256SUMS` fájlt a [kiadások](https://github.com/erblab/erbstart/releases) közül a `/root` mappába. Utána ellenőrizd, csomagold ki, és készítsd el az adatok mappáját:
 
 ```bash
 cd /root
 sha256sum -c SHA256SUMS
-unzip -q erbstart-0.8.0.zip -d /var/www
+unzip -q erbstart-0.9.0.zip -d /var/www
 chown -R www-data:www-data /var/www/erbstart/storage
 install -d -o www-data -g www-data -m 750 /var/lib/erbstart
 ```
@@ -236,7 +236,7 @@ runuser -u www-data -- php artisan erbstart:admin
 ```bash
 cd /root
 sha256sum -c SHA256SUMS
-unzip -q erbstart-0.8.0.zip -d /var/www/erbstart-new
+unzip -q erbstart-0.9.0.zip -d /var/www/erbstart-new
 chown -R www-data:www-data /var/www/erbstart-new/erbstart/storage
 rm -rf /var/www/erbstart-old
 mv /var/www/erbstart /var/www/erbstart-old
@@ -374,7 +374,7 @@ Több címet vessző válasszon el; hálózat is megadható (`192.0.2.0/24`). A 
 # erbstart with Docker, behind a Traefik that is running already. The guide: docs/en/installation.md
 services:
   erbstart:
-    image: ghcr.io/erblab/erbstart:0.8.0
+    image: ghcr.io/erblab/erbstart:0.9.0
     restart: unless-stopped
     environment:
       # Language of the start page and of the login: en or hu.
