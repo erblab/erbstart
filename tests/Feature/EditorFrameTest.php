@@ -88,6 +88,18 @@ class EditorFrameTest extends TestCase
         $this->assertSame(['/'], $this->ways());
     }
 
+    public function test_from_the_login_a_link_leads_back_to_the_start_page(): void
+    {
+        $this->assertNull($this->screen('/admin/login')->querySelector('.back-to-start'), 'There is no start page yet.');
+
+        Make::unit('red');
+        $link = $this->screen('/admin/login')->querySelector('.back-to-start a');
+        $this->assertSame('Back to the start page', $this->words($link));
+        $this->assertSame('/', $link?->getAttribute('href'));
+        // Nothing is left open behind it, so it does not need a new tab.
+        $this->assertFalse($link->hasAttribute('target'));
+    }
+
     /**
      * Where the button at the top and its list lead.
      *

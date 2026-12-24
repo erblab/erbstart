@@ -407,7 +407,7 @@ An editor never gets another user's name or user name, not even in the "someone 
 | The groups keep their headings while ordering | `EditorScreensTest::test_categories_stay…` |
 | Word mark and version in the editor; the login does not tell the version | `EditorFrameTest::test_word_mark…`, `…login_has…` |
 | Handbooks by role and language; their references and pictures work, pictures only after login | `HelpTest` |
-| From the editor a click leads to the start page | `EditorFrameTest::test_start_page_opens…`, `…arrow_lists…`, `EditorScreensTest::test_word_about_saving…` |
+| From the editor and from the login a click leads to the start page | `EditorFrameTest::test_start_page_opens…`, `…arrow_lists…`, `…from_the_login…`, `EditorScreensTest::test_word_about_saving…` |
 | After ordering, editing and deleting hit the right item | `EditorScreensTest::test_editing_and_deleting…` |
 | Search without accents | `EditorScreensTest::test_search…` |
 | The preview is the page that saving publishes, and changes nothing | `PreviewTest` |

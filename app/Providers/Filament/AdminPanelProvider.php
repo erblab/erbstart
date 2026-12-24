@@ -8,6 +8,7 @@ use App\Filament\LocalAvatarProvider;
 use App\Filament\Support\ModelField;
 use App\Filament\Support\StartButton;
 use App\Http\Middleware\UseOwnLanguage;
+use App\Models\Unit;
 use App\Models\User;
 use App\Support\Handbook;
 use App\Support\Languages;
@@ -74,6 +75,7 @@ class AdminPanelProvider extends PanelProvider
             // Before the script, which asks this.
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): HtmlString => new HtmlString('<meta name="unsaved" content="'.e(__('What you have written is not saved yet. Close it anyway?')).'">'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, StartButton::view(...))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('filament.back-to-start', ['isShown' => Unit::query()->exists()]))
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_BEFORE, fn (): View => view('filament.who', ['user' => auth()->user()]))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => $this->credit(Version::current()))
             // A stranger does not have to know the version.
