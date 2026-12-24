@@ -16,7 +16,7 @@ In the menu of your initials you also find **Change password** and **Language**.
 
 ![The list of links](pictures/links.png)
 
-On the left is the menu, in the middle the list. The search field finds a word without its accents too. **Start page** at the top opens the real page in a new tab, as your computer gets it. The arrow next to it lists the pages of the units.
+On the left is the menu, in the middle the list. If the menu only has icons, the button at the top left shows the names too. The search field finds a word without its accents too. **Start page** at the top opens the real page in a new tab, as your computer gets it. The arrow next to it lists the pages of the units.
 
 This handbook is also at the end of the menu, under **Handbooks**.
 

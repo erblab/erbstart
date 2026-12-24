@@ -17,6 +17,7 @@ A unit is a part of the company with a page of its own. Visitors do not log in: 
 ![A unit with its networks](pictures/unit.png)
 
 - **Name**: it is at the top of the page.
+- **Short name**: it is in the title of the browser tab and on the lists of the editor. It can be left empty.
 - **Address part**: the page of the unit is at this address, from other networks too, for example `/office`.
 - **Networks**: one on each line, for example `192.0.2.0/24`. The person who looks after the network can tell them. If several units match, the narrowest network wins.
 - **Download enabled**: whether visitors can save the page as a file that opens without the internet.
@@ -42,6 +43,8 @@ Under **Who sees it** in the form of a link:
 - **Only these units:** the editors of these units can change it, if it belongs to nobody else.
 
 Under **Different in a unit** a common link can have another address or note in one of the units.
+
+With a single unit neither of them is on the form: everybody sees every link.
 
 ## Categories
 

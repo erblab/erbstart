@@ -17,6 +17,7 @@ A részleg a cég egy része, saját oldallal. A látogató nem lép be: a progr
 ![Egy részleg a hálózataival](pictures/unit.png)
 
 - **Név**: az oldal tetején látszik.
+- **Rövid név**: a böngészőfül címében és a szerkesztő listáiban látszik. Üresen hagyható.
 - **Címrész**: a részleg oldala ezen a címen más hálózatból is megnyílik, például `/iroda`.
 - **Hálózatok**: soronként egy, például `192.0.2.0/24`. A hálózat gazdája tudja megmondani őket. Ha több részleg is illik, a legszűkebb hálózat dönt.
 - **Letöltés engedélyezve**: elmentheti-e a látogató az oldalt internet nélkül is megnyíló fájlként.
@@ -42,6 +43,8 @@ A link űrlapján a **Ki látja** résznél:
 - **Csak ezek a részlegek:** ezek szerkesztői módosíthatják, ha másé nem.
 
 A **Részlegenként eltérő** résznél egy közös linknek valamelyik részlegnél más webcíme vagy megjegyzése lehet.
+
+Egyetlen részlegnél egyik sincs az űrlapon: mindenki minden linket lát.
 
 ## Kategóriák
 

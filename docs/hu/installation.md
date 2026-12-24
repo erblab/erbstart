@@ -9,10 +9,14 @@ Annak szól, aki a szervert kezeli. Itt minden parancsot a szerver termináljáb
 
 Más nem kell: sem adatbázis-szerver, sem ütemezett feladat, sem internet a látogatóknak.
 
+**A szerveren Linux fusson.** A Docker Desktop alatt, Windowson és Macen a program nem látja a látogatók címét, így azt sem tudja, melyik részleghez tartoznak. Kipróbálni vagy egyetlen részleghez használni így is lehet.
+
+**Ha mások is belépnek a hálózaton át, használj `https`-t.** A program maga `http`-n válaszol, ott pedig a jelszó titkosítatlanul utazik. A `https`-hez tegyél elé egy [fordított proxyt](#fordított-proxy-mögött).
+
 **Hol vannak az adataid.** Minden, ami a tiéd, egyetlen mappában van, `/var/lib/erbstart`: az adatbázis a linkekkel, a felhasználókkal és a logóval, a beállítások, a kész oldalak és a mentések. Új verzió ezt soha nem írja felül.
 
-- [Dockerrel](#dockerrel): [telepítés](#telepítés-dockerrel), [frissítés](#frissítés-dockerrel), [mentés](#mentés-dockerrel), [visszaállítás](#visszaállítás-dockerrel), [jelszó](#elfelejtett-jelszó-dockerrel), [új nyelv](#új-nyelv-dockerrel)
-- [ZIP-ből](#zip-ből): [telepítés](#telepítés-zip-ből), [frissítés](#frissítés-zip-ből), [mentés](#mentés-zip-esetén), [visszaállítás](#visszaállítás-zip-esetén), [jelszó](#elfelejtett-jelszó-zip-esetén), [új nyelv](#új-nyelv-zip-esetén)
+- [Dockerrel](#dockerrel): [telepítés](#telepítés-dockerrel), [frissítés](#frissítés-dockerrel), [mentés](#mentés-dockerrel), [visszaállítás](#visszaállítás-dockerrel), [jelszó](#elfelejtett-jelszó-dockerrel), [új nyelv](#új-nyelv-dockerrel), [eltávolítás](#eltávolítás-dockerrel)
+- [ZIP-ből](#zip-ből): [telepítés](#telepítés-zip-ből), [frissítés](#frissítés-zip-ből), [mentés](#mentés-zip-esetén), [visszaállítás](#visszaállítás-zip-esetén), [jelszó](#elfelejtett-jelszó-zip-esetén), [új nyelv](#új-nyelv-zip-esetén), [eltávolítás](#eltávolítás-zip-esetén)
 - [Fordított proxy mögött](#fordított-proxy-mögött) · [Ha valami nem jó](#ha-valami-nem-jó)
 
 ---
@@ -28,7 +32,9 @@ mkdir -p /srv/erbstart
 cd /srv/erbstart
 ```
 
-**2.** Ebben a mappában hozz létre egy `compose.yml` nevű fájlt ezzel a tartalommal. Magyar kezdőlaphoz az `APP_LOCALE` értéke legyen `hu`, és állítsd be az időzónádat. Ha a 80-as portot más program használja, az első `80` helyére írj másik számot, például `"8080:80"`.
+A mappa neve számít: a Docker erről nevezi el az adataid helyét. Ha később átnevezed a mappát, a program üresen indul; az adataid ilyenkor is megvannak, és a régi névvel újra előkerülnek. Ha ugyanazon a gépen második példányt is telepítesz, annak más nevű mappát adj.
+
+**2.** Ebben a mappában hozz létre egy `compose.yml` nevű fájlt ezzel a tartalommal. Magyar kezdőlaphoz az `APP_LOCALE` értéke legyen `hu`, és állítsd be az időzónádat. Ha a 80-as portot más program használja, az első `80` helyére írj másik számot, például `"8080:80"`. Ugyanezt a fájlt a [legújabb kiadásnál](https://github.com/erblab/erbstart/releases/latest) is letöltheted.
 
 ```yaml
 # erbstart with Docker, reached directly. The guide: docs/en/installation.md
@@ -64,7 +70,7 @@ docker compose up -d --wait
 docker compose exec erbstart php artisan erbstart:admin
 ```
 
-**5.** Nyisd meg böngészőben a szerver címét, például `http://192.0.2.5`. A kezdőlap még üres. A jobb alsó sarokban lévő kis ember ikon vezet a szerkesztőbe. Hogy ott mi a teendő: [admin-kézikönyv](admin.md).
+**5.** Nyisd meg böngészőben a szerver címét, például `http://192.0.2.5`. Ha a 2. pontban másik portot adtál meg, az is kell a címbe: `http://192.0.2.5:8080`. A kezdőlap még üres. A jobb alsó sarokban lévő kis ember ikon vezet a szerkesztőbe. Hogy ott mi a teendő: [admin-kézikönyv](admin.md).
 
 ### Frissítés Dockerrel
 
@@ -138,6 +144,19 @@ A `de.json` minden sorában a jobb oldalt fordítsd le; a kettősponttal kezdőd
 ```bash
 docker compose exec -T erbstart sh -c 'mkdir -p /var/lib/erbstart/lang && cat > /var/lib/erbstart/lang/de.json' < de.json
 ```
+
+### Eltávolítás Dockerrel
+
+Ez mindent végleg töröl: a linkeket, a felhasználókat és a mentéseket, azokat is, amelyeket ebbe a mappába másoltál. Ha egy mentést meg akarsz tartani, előbb másold át egy másik gépre.
+
+```bash
+cd /srv/erbstart
+docker compose down -v --rmi all
+cd ..
+rm -r /srv/erbstart
+```
+
+A `-v` nélkül az adatok megmaradnak, és ha ugyanilyen nevű mappába újra telepíted, megint ott lesznek.
 
 ---
 
@@ -300,6 +319,31 @@ cp /var/www/erbstart/lang/en.json /var/lib/erbstart/lang/de.json
 ```
 
 Minden sorban a jobb oldalt fordítsd le; a kettősponttal kezdődő szavak (`:name`) maradjanak változatlanok. A szerkesztőben azonnal választható, az Arculat és a Nyelv menüpontban. Ami még nincs lefordítva, angolul jelenik meg.
+
+### Eltávolítás ZIP esetén
+
+Ez mindent végleg töröl: a linkeket, a felhasználókat és a mentéseket. Ha egy mentést meg akarsz tartani, előbb másold át egy másik gépre.
+
+**Apache** esetén:
+
+```bash
+a2dissite erbstart
+rm /etc/apache2/sites-available/erbstart.conf
+systemctl restart apache2
+```
+
+**nginx** esetén:
+
+```bash
+rm /etc/nginx/sites-enabled/erbstart /etc/nginx/sites-available/erbstart
+systemctl restart nginx
+```
+
+Utána a program és az adatai:
+
+```bash
+rm -rf /var/www/erbstart /var/www/erbstart-old /var/www/erbstart-failed /var/lib/erbstart
+```
 
 ---
 

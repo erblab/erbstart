@@ -2,6 +2,11 @@
 
 The newest version is at the top. The numbers mean: first a change that needs your attention, then new features, then corrections.
 
+## Unreleased
+
+- The installation guide tells at its start that the server should run Linux and when `https` is needed, and further on why the name of the folder matters, what the address is with another port, and how to remove the program.
+- The handbooks tell about the short name of a unit, about what is not on the form with a single unit, and how to see the names in the menu.
+
 ## 0.8.0 — 2026-12-24
 
 The first public version. The earlier ones below were only used by ourselves and cannot be downloaded.

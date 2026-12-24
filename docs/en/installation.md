@@ -9,10 +9,14 @@ For the person who looks after the server. Everything here is typed into a termi
 
 Nothing else is needed: no database server, no scheduled job, no internet access for the visitors.
 
+**The server should run Linux.** With Docker Desktop on Windows or Mac the program cannot see the visitors' addresses, so it cannot tell which unit they belong to. For a trial, or for a single unit, that is good enough.
+
+**Use `https` if others log in over the network too.** The program itself answers over `http`, and there passwords travel unencrypted. For `https` put a [reverse proxy](#behind-a-reverse-proxy) in front of it.
+
 **Where your data is.** Everything of yours is in one folder, `/var/lib/erbstart`: the database with the links, the users and the logo, the settings, the ready-made pages and the backups. A new version never overwrites it.
 
-- [With Docker](#with-docker): [install](#install-with-docker), [update](#update-with-docker), [backup](#backup-with-docker), [restore](#restore-with-docker), [password](#forgotten-password-with-docker), [another language](#another-language-with-docker)
-- [From the ZIP](#from-the-zip): [install](#install-from-the-zip), [update](#update-from-the-zip), [backup](#backup-with-the-zip), [restore](#restore-with-the-zip), [password](#forgotten-password-with-the-zip), [another language](#another-language-with-the-zip)
+- [With Docker](#with-docker): [install](#install-with-docker), [update](#update-with-docker), [backup](#backup-with-docker), [restore](#restore-with-docker), [password](#forgotten-password-with-docker), [another language](#another-language-with-docker), [remove](#remove-with-docker)
+- [From the ZIP](#from-the-zip): [install](#install-from-the-zip), [update](#update-from-the-zip), [backup](#backup-with-the-zip), [restore](#restore-with-the-zip), [password](#forgotten-password-with-the-zip), [another language](#another-language-with-the-zip), [remove](#remove-with-the-zip)
 - [Behind a reverse proxy](#behind-a-reverse-proxy) · [If something is wrong](#if-something-is-wrong)
 
 ---
@@ -28,7 +32,9 @@ mkdir -p /srv/erbstart
 cd /srv/erbstart
 ```
 
-**2.** In this folder make a file with the name `compose.yml` and with this content. Set the language and the time zone to yours. If another program uses port 80, write another number in place of the first `80`, for example `"8080:80"`.
+The name of the folder matters: Docker names the place of your data after it. If you rename the folder later, the program starts empty; your data is still there, and comes back with the old name. For a second copy on the same computer use a folder with another name.
+
+**2.** In this folder make a file with the name `compose.yml` and with this content. Set the language and the time zone to yours. If another program uses port 80, write another number in place of the first `80`, for example `"8080:80"`. The same file can be downloaded from the [latest release](https://github.com/erblab/erbstart/releases/latest) too.
 
 ```yaml
 # erbstart with Docker, reached directly. The guide: docs/en/installation.md
@@ -64,7 +70,7 @@ docker compose up -d --wait
 docker compose exec erbstart php artisan erbstart:admin
 ```
 
-**5.** Open the address of the server in a browser, for example `http://192.0.2.5`. The start page is still empty. The small person icon at the bottom right leads to the editor. What to do there: [handbook for admins](admin.md).
+**5.** Open the address of the server in a browser, for example `http://192.0.2.5`. If you have changed the port in step 2, it belongs to the address: `http://192.0.2.5:8080`. The start page is still empty. The small person icon at the bottom right leads to the editor. What to do there: [handbook for admins](admin.md).
 
 ### Update with Docker
 
@@ -138,6 +144,19 @@ Translate the right side of each line in `de.json`, and leave the words that sta
 ```bash
 docker compose exec -T erbstart sh -c 'mkdir -p /var/lib/erbstart/lang && cat > /var/lib/erbstart/lang/de.json' < de.json
 ```
+
+### Remove with Docker
+
+This deletes everything for good: the links, the users and the backups, also those that you have copied into this folder. If you want to keep a backup, copy it to another computer first.
+
+```bash
+cd /srv/erbstart
+docker compose down -v --rmi all
+cd ..
+rm -r /srv/erbstart
+```
+
+Without `-v` the data stays, and is there again if you install it in a folder with the same name.
 
 ---
 
@@ -300,6 +319,31 @@ cp /var/www/erbstart/lang/en.json /var/lib/erbstart/lang/de.json
 ```
 
 Translate the right side of each line in it, and leave the words that start with a colon (`:name`) as they are. It can be chosen in the editor at once, under Look and Language. What is not translated yet appears in English.
+
+### Remove with the ZIP
+
+This deletes everything for good: the links, the users and the backups. If you want to keep a backup, copy it to another computer first.
+
+With **Apache**:
+
+```bash
+a2dissite erbstart
+rm /etc/apache2/sites-available/erbstart.conf
+systemctl restart apache2
+```
+
+With **nginx**:
+
+```bash
+rm /etc/nginx/sites-enabled/erbstart /etc/nginx/sites-available/erbstart
+systemctl restart nginx
+```
+
+Then the program and its data:
+
+```bash
+rm -rf /var/www/erbstart /var/www/erbstart-old /var/www/erbstart-failed /var/lib/erbstart
+```
 
 ---
 

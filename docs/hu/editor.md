@@ -16,7 +16,7 @@ A monogram menüjében van a **Jelszó módosítása** és a **Nyelv** is. A nye
 
 ![A linkek listája](pictures/links.png)
 
-Balra a menü, középen a lista. A kereső ékezet nélkül is megtalálja a szavakat. Fent a **Kezdőlap** új lapon megnyitja a valódi oldalt, úgy, ahogy a te gépeden megjelenik. A mellette lévő nyíl a részlegek oldalait sorolja fel.
+Balra a menü, középen a lista. Ha a menüben csak ikonok vannak, a bal felső gomb a neveket is megmutatja. A kereső ékezet nélkül is megtalálja a szavakat. Fent a **Kezdőlap** új lapon megnyitja a valódi oldalt, úgy, ahogy a te gépeden megjelenik. A mellette lévő nyíl a részlegek oldalait sorolja fel.
 
 Ez a kézikönyv a menü végén, a **Súgó** menüpontban is olvasható.
 
