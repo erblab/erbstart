@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue / Biztonsági rés
+    url: https://github.com/erblab/erbstart/security/advisories/new
+    about: Please send it privately. / Kérjük, privátban küldd el.
+  - name: Handbooks / Kézikönyvek
+    url: https://github.com/erblab/erbstart#handbooks
+    about: Installing, editing, looking after it. / Telepítés, szerkesztés, üzemeltetés.

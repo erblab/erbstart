@@ -1,0 +1,159 @@
+/* The start page. Every colour and the number of columns come from the settings, inside the page itself: App\StartPage\Theme. The
+   typeface (--text, --title) comes from fonts/<name>/faces.css. */
+
+:root {
+    --corner: 5px;
+    --gap: 14px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.45 var(--text);
+    overflow-wrap: anywhere;
+}
+
+h1, h2, p, ul { margin: 0; padding: 0; font-size: inherit; }
+ul { list-style: none; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+button { padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; opacity: .65; }
+button:hover { opacity: 1; }
+.wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Header: three places next to each other, so that long names push nothing over anything. */
+.top { position: sticky; top: 0; z-index: 1; background: var(--head) linear-gradient(100deg, var(--head), var(--head-end)); color: var(--head-ink); }
+.top a { color: inherit; }
+.top :focus-visible { outline-color: var(--head-ink); }
+.top .wrap { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 8px 20px; min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
+.logo { justify-self: start; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo:hover { text-decoration: none; }
+.logo svg, .logo img { flex: none; }
+.logo span { line-height: 1.25; }
+.logo strong, .logo small { display: block; font-size: 14px; font-weight: 600; }
+.logo small { font-size: 12.5px; font-weight: 400; }
+.logo svg { display: block; height: 34px; }
+.logo .block { fill: var(--block); }
+.logo .letter { fill: var(--block-letter); }
+.logo img { display: block; max-width: min(260px, 40vw); max-height: 44px; }
+/* A logo made for a light header gets that colour behind it on the dark one. */
+.logo img { box-sizing: content-box; border: solid var(--plate); border-width: 3px 6px; border-radius: 4px; background: var(--plate); }
+.heading { text-align: center; line-height: 1.2; }
+.heading h1 { font: 600 21px/1.15 var(--title); }
+.search { justify-self: end; display: flex; align-items: center; gap: 6px; width: min(100%, 270px); padding: 0 6px 0 11px; border: 1px solid var(--head-line); border-radius: var(--corner); background: var(--head-box); }
+.search:focus-within { border-color: var(--head-ink); }
+.search input { flex: 1; min-width: 0; height: 36px; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+.search input::placeholder { color: var(--head-hint); opacity: 1; }
+.search input::-webkit-search-cancel-button { display: none; }
+
+main { flex: 1; padding-top: 18px !important; padding-bottom: 28px !important; }
+
+.message { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid; border-left-width: 5px; border-radius: var(--corner); }
+.message p { flex: 1; white-space: pre-line; }
+.message > i { font-size: 20px; }
+.message.info { border-color: var(--link); background: var(--info); }
+.message.info > i { color: var(--link); }
+.message.warning { border-color: var(--warning-line); background: var(--warning); }
+.message.warning > i { color: var(--warning-sign); }
+.message.critical { border-color: var(--critical-line); background: var(--critical); }
+.message.critical > i { color: var(--critical-sign); }
+
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.message + .quick { margin-top: 18px; }
+.quick a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); font-weight: 500; }
+.quick a:hover { border-color: var(--accent); background: var(--tint); text-decoration: none; }
+
+/* As many columns as set, fewer when they would be too narrow, one on a phone. */
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(210px, (100% - (var(--columns) - 1) * var(--gap)) / var(--columns))), 1fr)); gap: var(--gap); align-items: start; }
+.columns > div { display: grid; gap: var(--gap); min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); }
+.card h2 { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 4px 4px 0 0; background: var(--main); color: var(--main-ink); font: 600 16px/1.35 var(--title); letter-spacing: .4px; text-transform: uppercase; }
+.card li { position: relative; padding: 5px 14px 6px 11px; line-height: 1.35; border-left: 3px solid transparent; }
+.card li + li { border-top: 1px solid var(--line); }
+.card li:last-child { border-radius: 0 0 4px 4px; }
+.card li:hover, .card li.highlighted { border-left-color: var(--accent); background: var(--tint); }
+.name { font-size: 16px; font-weight: 500; }
+.name small { color: var(--muted); font-size: 14px; font-weight: 400; }
+.help { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 3px; border: 1px solid var(--edge); border-radius: 4px; color: var(--muted); font-size: 12px; vertical-align: 1px; }
+.help:hover, .badges a:hover { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); text-decoration: none; }
+.card details { display: inline-block; }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details[open] > .help { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+/* Over the links below it, as wide as the card, so that it fits everywhere. */
+.bubble { position: absolute; z-index: 1; top: calc(100% - 2px); left: 8px; right: 8px; padding: 9px 12px; border: 1px solid var(--accent); border-radius: var(--corner); background: var(--card); box-shadow: 0 4px 14px rgb(0 0 0 / .18); font-size: 14px; white-space: pre-line; }
+.bubble a { display: block; margin-top: 6px; }
+.bubble a i { margin-right: 6px; }
+.note a { text-decoration: underline; }
+.note { color: var(--muted); font-size: 14px; line-height: 1.3; white-space: pre-line; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.badges > * { padding: 0 8px; border: 1px solid var(--edge); border-radius: 4px; background: var(--card); font-size: 14px; }
+.badges span { color: var(--muted); }
+.empty { padding: 48px 0; color: var(--page-ink); text-align: center; }
+
+.chooser, .no-unit { max-width: 430px; margin: 36px auto; padding: 26px 30px 30px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--card); text-align: center; }
+.chooser h2, .no-unit h2 { margin-bottom: 6px; font: 600 23px/1.2 var(--title); }
+.chooser p, .no-unit p { color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+.chooser ul { display: grid; gap: 10px; margin-top: 20px; }
+.chooser li a { display: grid; align-content: center; height: 100%; padding: 11px 14px; border: 1px solid var(--link); border-radius: var(--corner); font-weight: 500; }
+.chooser li a:hover { border-color: var(--main); background: var(--main); color: var(--main-ink); text-decoration: none; }
+/* If any unit has an icon or a description. A button with only a name keeps the place of an icon, and is as high as one with
+   a line of description. */
+.chooser .detailed a { display: flex; align-items: center; gap: 14px; min-height: 67px; padding: 12px 16px; text-align: left; }
+.chooser .detailed i { flex: none; width: 26px; font-size: 26px; line-height: 1; text-align: center; }
+.chooser .detailed span { min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.chooser small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.chooser a:hover small { color: inherit; }
+/* Many units: more columns where there is room for them. How many is decided by App\StartPage\Publisher. */
+@media (min-width: 761px) {
+    .chooser[data-columns="2"] { max-width: 680px; }
+    .chooser[data-columns="3"] { max-width: 960px; }
+    .chooser[data-columns="2"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chooser[data-columns="3"] ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.bottom { border-top: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 14px; }
+.bottom .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; padding-top: 12px; padding-bottom: 12px; }
+.bottom nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.bottom a { color: inherit; }
+.bottom a i { margin-right: 6px; }
+.copyright { margin-left: auto; font-size: 13px; }
+/* The coloured logo of the maker as it was made, at the smallest height it may have; its "er" stands on the line of the text. */
+.copyright img { height: 24px; vertical-align: -4.07px; }
+.on-light { display: var(--on-light); }
+.on-dark { display: var(--on-dark); }
+.tool { padding: 0; font-size: 17px; line-height: 1; opacity: 1; }
+.bottom .tool i { margin: 0; }
+.bottom .tool:hover { color: var(--link); text-decoration: none; }
+
+/* Every other typeface is wider than Barlow, so it is a little smaller. */
+body:not([data-font=barlow]) { font-size: 14px; }
+body:not([data-font=barlow]) .name { font-size: 14.5px; }
+body:not([data-font=barlow]) .chooser .detailed span { font-size: 14.5px; }
+body:not([data-font=barlow]) :is(.note, .name small, .badges > *, .bubble, .chooser small, .bottom .wrap) { font-size: 12.5px; }
+body:not([data-font=barlow]) .card h2 { font-size: 12px; line-height: 1.8; }
+body:not([data-font=barlow]) .heading h1 { font-size: 17px; }
+body:not([data-font=barlow]) :is(.chooser, .no-unit) h2 { font-size: 19px; }
+
+@media (max-width: 760px) {
+    .wrap { padding: 0 12px; }
+    .top { position: static; }
+    .top .wrap { grid-template-columns: minmax(0, auto) minmax(40%, 1fr); }
+    .heading { text-align: right; }
+
+    .search { grid-column: 1 / -1; width: 100%; }
+}
+
+/* On a phone the name of the page and of the unit need the room. */
+@media (max-width: 440px) {
+    .logo span { display: none; }
+}

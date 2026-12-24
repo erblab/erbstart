@@ -1,0 +1,113 @@
+# Makes the packages: a tag "v1.2.3" releases them. Started by hand it is a trial: everything is built and tried the same
+# way, but nothing is released. Every job waits for the checks, so with a failing test there is no package at all.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  version:
+    name: Version number
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bin/check-release ${{ github.ref_type == 'tag' && '"$GITHUB_REF_NAME"' || '' }}
+
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  image:
+    name: Image for ${{ matrix.processor }}
+    needs: [version, checks]
+    # Both are the ordinary machines of GitHub, not the ones that cost extra, and neither is emulated.
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { processor: amd64, machine: ubuntu-24.04 }
+          - { processor: arm64, machine: ubuntu-24.04-arm }
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bin/build-release image
+      - name: It is for this processor
+        run: test "$(docker image inspect "erbstart:$(cat VERSION)" --format '{{.Architecture}}')" = ${{ matrix.processor }}
+      - name: Install on a clean computer, update, break, restore
+        run: tests/packages/probe.py docker
+      # On one of the two is enough: a browser sees no difference.
+      - name: The screens in a real browser
+        if: matrix.processor == 'amd64'
+        run: tests/pictures/make.sh
+      - name: Log in to the registry
+        run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"${{ secrets.GITHUB_TOKEN }}"
+      - name: As long as the repository is private, so are its images
+        if: github.event.repository.private
+        run: bin/check-registry "$IMAGE" "visibility-check-${{ matrix.processor }}"
+      - name: Upload it as a candidate
+        if: github.ref_type == 'tag'
+        run: |
+          docker tag "erbstart:$(cat VERSION)" "$IMAGE:candidate-${{ matrix.processor }}"
+          docker push "$IMAGE:candidate-${{ matrix.processor }}"
+
+  zip:
+    name: ZIP
+    needs: [version, checks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bin/build-release zip
+      - name: Install on a clean Debian 13 with Apache, update, break, restore
+        run: tests/packages/probe.py apache
+      - name: The same with nginx
+        run: tests/packages/probe.py nginx
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zip
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: [image, zip]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zip
+          path: dist
+      - name: One image for both processors
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"${{ secrets.GITHUB_TOKEN }}"
+          docker buildx imagetools create -t "$IMAGE:$(cat VERSION)" "$IMAGE:candidate-amd64" "$IMAGE:candidate-arm64"
+      - name: The release with the ZIP, the checksums and the samples for Docker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          digest=$(docker buildx imagetools inspect "$IMAGE:$(cat VERSION)" --format '{{.Manifest.Digest}}')
+          for file in compose.yml compose.proxy.yml; do sed "s#ghcr.io/erblab/erbstart:#$IMAGE:#" "install/$file" >"dist/$file"; done
+          { bin/release-notes; printf '\nImage: `%s:%s`, `%s`\n' "$IMAGE" "$(cat VERSION)" "$digest"; } >notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "erbstart $(cat VERSION)" --notes-file notes.md dist/*

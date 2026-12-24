@@ -1,0 +1,19 @@
+# erbstart with Docker, reached directly. The guide: docs/en/installation.md
+services:
+  erbstart:
+    image: ghcr.io/erblab/erbstart:0.8.0
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      # Language of the start page and of the login: en or hu.
+      APP_LOCALE: en
+      # For the days of the messages and the times on the screens.
+      APP_DISPLAY_TIMEZONE: Europe/Budapest
+    volumes:
+      - data:/var/lib/erbstart
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:

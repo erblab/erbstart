@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Prepares a release: writes the number everywhere it stands, and gives the "Unreleased" part of the list of changes its
+# number and day. Look at the difference, commit it, then tag it. Usage: bin/set-version 1.2.3
+set -euo pipefail
+cd "$(dirname "$0")/.."
+new="${1:-}"
+[[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Usage: bin/set-version 1.2.3" >&2; exit 1; }
+grep -q '^## Unreleased$' CHANGELOG.md || { echo "✗ CHANGELOG.md has no part \"## Unreleased\" to release." >&2; exit 1; }
+
+NEW="$new" DAY="$(date +%F)" perl -pi -e 's/^## Unreleased$/## $ENV{NEW} — $ENV{DAY}/' CHANGELOG.md
+NEW="$new" perl -pi -e 's/(erbstart-)\d+\.\d+\.\d+(\.zip)/$1$ENV{NEW}$2/g; s/(ghcr\.io\/erblab\/erbstart:)\d+\.\d+\.\d+/$1$ENV{NEW}/g' install/* docs/*/*.md
+echo "$new" >VERSION
+bin/check-release "v$new"

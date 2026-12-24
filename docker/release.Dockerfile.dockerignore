@@ -1,0 +1,1 @@
+# bin/build-release gives a folder that only has what is committed, and the Dockerfile lists what it takes from it.

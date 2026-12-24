@@ -1,0 +1,23 @@
+# For development on your own computer. One container; the SQLite database lives on the "data" volume.
+# A second copy next to the first: ERBSTART_NAME=erbstart-test ERBSTART_PORT=8091 docker compose up -d
+services:
+  app:
+    build: .
+    container_name: ${ERBSTART_NAME:-erbstart}
+    labels:
+      dev.orbstack.domains: ${ERBSTART_NAME:-erbstart}.orb.local
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${ERBSTART_PORT:-8090}:80
+    environment:
+      # Here only this computer reaches the container, so the address forwarded by OrbStack can be trusted.
+      # On a server list the proxy's own address instead (see .env.example).
+      TRUSTED_PROXIES: "*"
+      # The ready-made start pages, next to the database.
+      ERBSTART_PAGES: /var/lib/erbstart/pages
+    volumes:
+      - .:/var/www/html
+      - data:/var/lib/erbstart
+
+volumes:
+  data:

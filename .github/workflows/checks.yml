@@ -1,0 +1,89 @@
+name: Checks
+
+on:
+  push:
+    # Not for tags: those start release.yml, which runs all of this too.
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, zip, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: php artisan test
+
+  code:
+    name: Code and packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: intl, zip, pdo_sqlite
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - name: Known vulnerabilities in packages
+        run: composer audit
+      - name: Code style
+        run: vendor/bin/pint --test
+      - name: Static analysis
+        run: composer analyse -- --no-progress
+
+  secrets:
+    name: Secrets and private data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: bin/check-repo
+      - name: That check itself stops what it should
+        run: tests/check-repo.sh
+      - name: Secrets in the whole history
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --no-banner --redact
+
+  container:
+    name: Fresh installation in the container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The steps of the developer guide
+        run: |
+          sudo chown -R 33:33 .
+          docker compose up -d --build
+          docker compose exec -T app composer setup
+      - name: Only the public folder is on the web
+        run: tests/web-root.sh http://localhost:8090
+      - name: Invented links can be imported
+        run: |
+          docker compose exec -T app php artisan erbstart:sample-legacy /tmp/sample.json
+          docker compose exec -T app php artisan erbstart:import-legacy /tmp/sample.json --save
+          curl -s http://localhost:8090/rw | grep 'Red workshop'
+      - name: The start page behind a proxy, with a full disk and without its database
+        run: tests/start-page.sh

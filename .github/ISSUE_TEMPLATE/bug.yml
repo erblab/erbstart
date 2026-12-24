@@ -1,0 +1,50 @@
+name: Bug report / Hibabejelentés
+description: Something does not work as the handbooks say. / Valami nem úgy működik, ahogy a kézikönyv írja.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this report, and it cannot be called back for certain.** Leave out real names, user names, e-mail addresses, organisation names, internal addresses, networks and server names, and any picture, log, backup or saved file that has these in it. Use invented ones instead, for example `192.0.2.0/24` and `intranet.example.org`.
+
+        **Ezt a bejelentést bárki elolvashatja, és biztosan nem vonható vissza.** Ne kerüljön bele valódi név, felhasználónév, e-mail-cím, intézménynév, belső cím, hálózat vagy szervernév, sem olyan képernyőkép, napló, mentés vagy kimentett fájl, amelyen ilyen látszik. Írj helyettük kitaláltat, például `192.0.2.0/24` vagy `intranet.example.org`.
+
+        A security issue? Please [send it privately](https://github.com/erblab/erbstart/security/advisories/new). / Biztonsági rés? Kérjük, [privátban küldd el](https://github.com/erblab/erbstart/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Version / Verzió
+      description: At the bottom of the menu of the editor. / A szerkesztő menüjének alján látható.
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation / Telepítés
+      options:
+        - Docker
+        - ZIP, Apache
+        - ZIP, nginx
+        - From its source / Forrásból
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Mi történt, és mit vártál?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps that lead there / A hibához vezető lépések
+      description: With invented links and networks. / Kitalált linkekkel és hálózatokkal.
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before sending / Küldés előtt
+      options:
+        - label: I have looked through the text, the logs and the pictures, and there is nothing real or internal in them. / Átnéztem a szöveget, a naplórészleteket és a képeket, valódi vagy belső adat nincs bennük.
+          required: true

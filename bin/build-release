@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Builds the packages from what is committed: the ZIP with its checksum into dist/, and the image as erbstart:<version>
+# for the processor of this computer. Nothing is uploaded. Usage: bin/build-release [zip|image]
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+version=$(git show HEAD:VERSION)
+source=$(mktemp -d)
+trap 'rm -rf "$source"' EXIT
+
+git -c tar.umask=022 archive HEAD | tar -x -C "$source"
+build() { docker build --quiet -f "$source/docker/release.Dockerfile" --target "$1" "${@:2}" "$source"; }
+
+if [ "${1:-zip}" = zip ]; then
+    rm -rf dist
+    build zip --output type=local,dest=dist
+    (cd dist && shasum -a 256 "erbstart-$version.zip" >SHA256SUMS)
+    echo "✓ dist/erbstart-$version.zip"
+fi
+
+if [ "${1:-image}" = image ]; then
+    # On GitHub this ties the image to its repository.
+    source_label=${GITHUB_REPOSITORY:+org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY}
+    build image -t "erbstart:$version" ${source_label:+--label "$source_label"} --label "org.opencontainers.image.version=$version" >/dev/null
+    echo "✓ erbstart:$version"
+fi

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Looks for things that must never reach the repository: data files, e-mail addresses, internal
+# networks and private words.
+# Private words are read from .git/private-words (one per line), so the list itself never gets uploaded.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+failed=0
+
+# Whatever the terminal is set to: accented letters have to be letters, otherwise "Á" is not found when "á" is looked for.
+for language in C.UTF-8 en_US.UTF-8; do
+    if [ "$(LC_ALL=$language locale charmap 2>/dev/null)" = UTF-8 ]; then export LC_ALL=$language; break; fi
+done
+
+report() {
+    echo "✗ $1"
+    sed 's/^/    /'
+    failed=1
+}
+
+# How many lines have a private word in them. With a long list and a long history grep takes half a minute for this.
+lines_with_words() {
+    WORDS="$words" perl -MEncode=decode -ne '
+        BEGIN {
+            open my $list, "<", $ENV{WORDS} or die;
+            my $any = join "|", map { quotemeta } grep { length } map { lc(decode("UTF-8", $_)) =~ s/^\s+|\s+$//gr } <$list>;
+            $words = qr/$any/;
+        }
+        $count++ if lc(decode("UTF-8", $_)) =~ $words;
+        END { print $count + 0, "\n" }'
+}
+
+# Every file that ever was in the history, not only the current ones.
+# Without quotepath git would write accented names in code.
+files=$( { git -c core.quotepath=off ls-files; git -c core.quotepath=off log --all --name-only --format=; } | sort -u | grep -v '^$')
+
+found=$(grep -E -i '(\.(sqlite|db|bak)[^/]*|\.(sql|back|csv|xls[^/.]*|zip|gz)|(^|/)\.env[^/]*|(^|/)temp/.*|(^|/)CLAUDE\.local\.md)$' <<<"$files" | grep -v -E '(^|/)\.env\.example$')
+[ -n "$found" ] && report "Data or secret files:" <<<"$found"
+
+allowed='@(users\.noreply\.github\.com|anthropic\.com|example\.(com|org|net|test))$'
+addresses() { grep -a -o -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' | sort -u | grep -v -E "$allowed"; }
+found=$(git grep -I -h -e '' -- ':!composer.lock' | addresses)
+[ -n "$found" ] && report "E-mail addresses:" <<<"$found"
+
+# What a later commit has taken out is still there for everybody who gets the repository.
+found=$( { git log --all --format=%B; git log --all --format= -p -- . ':!composer.lock'; } | addresses | grep -v -x -F -e "${found:- }")
+[ -n "$found" ] && report "E-mail addresses in the history:" <<<"$found"
+
+found=$(git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u | grep -v -E '^(erblab <erblab@users\.noreply\.github\.com>|GitHub <noreply@github\.com>)$')
+[ -n "$found" ] && report "Unexpected commit author:" <<<"$found"
+
+# Addresses of internal networks, also the first three parts of one. A whole private range tells nothing about anybody.
+# Only the place is shown, as everybody can read what this writes on GitHub.
+part='[0-9]{1,3}'
+internal="(^|[^0-9A-Za-z.])((10\\.$part|172\\.(1[6-9]|2[0-9]|3[01])|192\\.168)\\.$part(\\.$part)?(/[0-9]+)?|[Ff][CcDd][0-9A-Fa-f]{2}:[0-9A-Fa-f:]+)"
+whole='[^0-9.](10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16)$'
+found=$(git grep -I -n -o -E "$internal" -- ':!composer.lock' | grep -v -E "$whole" | cut -d: -f1,2 | sort -u)
+[ -n "$found" ] && report "Addresses of internal networks:" <<<"$found"
+found=$( { git log --format=%B; git log --format= -p -- . ':!composer.lock'; } | grep -a -o -E "$internal" | sed 's/^/ /' | grep -c -v -E "$whole" || true)
+[ "$found" != "0" ] && report "Addresses of internal networks in the history of this branch or in its messages:" <<<"$found"
+
+words="$(git rev-parse --git-common-dir)/private-words"
+if [ -s "$words" ]; then
+    # Only the place is shown, not the word itself.
+    found=$(git grep -I -i -n -F -f "$words" -- ':!composer.lock' | cut -d: -f1,2)
+    [ -n "$found" ] && report "Private words in files:" <<<"$found"
+    found=$(grep -i -c -F -f "$words" <<<"$files" || true)
+    [ "$found" != "0" ] && report "Private words in names of files (of now or earlier):" <<<"$found"
+    found=$(git log --all --format='%h %B' -p | lines_with_words)
+    [ "$found" != "0" ] && report "Private words in the history (lines):" <<<"$found"
+else
+    echo "· No private word list, that check is skipped."
+fi
+
+[ "$failed" = 0 ] && echo "✓ Nothing private found."
+exit "$failed"

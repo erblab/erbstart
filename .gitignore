@@ -1,0 +1,39 @@
+# Secrets and real data: never in git
+.env*
+!.env.example
+*.sqlite*
+*.db*
+*.sql
+*.bak*
+*.back
+*.csv
+*.xls*
+*.zip
+*.gz
+temp/
+/data/
+/storage/*.key
+/auth.json
+
+# Dependencies and generated files
+/vendor/
+/node_modules/
+/public/css/filament/
+/public/js/filament/
+/public/fonts/filament/
+/public/storage
+/public/hot
+/public/build
+*.log
+/.phpunit.cache/
+.phpunit.result.cache
+/.phpstan/
+
+# Local tools
+CLAUDE.local.md
+.claude/
+.DS_Store
+.idea/
+.vscode/
+_ide_helper*.php
+/dist/

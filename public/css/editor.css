@@ -1,0 +1,84 @@
+/* Additions to the screens of Filament. */
+.start-preview iframe { display: block; width: 100%; height: 420px; border: 1px solid rgb(128 128 128 / .35); border-radius: 5px; background: #f4f5f6; }
+.start-preview-hint { margin-bottom: 10px; padding: 8px 12px; border-left: 4px solid #d9822b; border-radius: 4px; background: rgb(217 130 43 / .12); font-size: 14px; }
+@media (min-width: 1024px) {
+    .start-preview { position: sticky; top: 0; align-self: start; }
+    .start-preview iframe { height: calc(100vh - 330px); min-height: 380px; }
+}
+/* On a phone only the icons of the actions have room; screen readers still get the text. */
+@media (max-width: 767px) {
+    .fi-ta-row .fi-ta-actions .fi-link { gap: 0; padding: 6px; font-size: 0; }
+}
+/* Denser than Filament by itself. On a phone the fields need the full size, otherwise the browser zooms in on them. */
+@media (min-width: 768px) {
+    html { font-size: 87.5%; }
+    .fi-main { padding-block: 0; }
+    .fi-page-header-main-ctn { row-gap: 1rem; padding-block: 1rem; }
+    .fi-ta-row .fi-ta-col { padding-block: 0; }
+    .fi-ta-row .fi-ta-col > * { padding-block: .45rem; }
+    .fi-ta-row .fi-ta-group-header { padding-block: .35rem; }
+}
+.who { padding: .4rem .5rem .6rem; line-height: 1.3; font-size: .95rem; }
+.who span { display: block; opacity: .7; font-size: .9em; }
+.fi-fo-markdown-editor .CodeMirror { font-family: inherit; }
+.logo-in-use { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .9rem; }
+.logo-in-use img { max-width: 200px; max-height: 60px; padding: 6px; border-radius: 5px; background: repeating-conic-gradient(#8a8f96 0 25%, #a4a9af 0 50%) 0 0 / 16px 16px; }
+.load-report { display: grid; gap: .6rem; font-size: .95rem; }
+.load-report .good, .load-report .bad { padding: .5rem .8rem; border-left: 4px solid #2e8b57; border-radius: 4px; background: rgb(46 139 87 / .12); }
+.load-report .bad { border-color: #c0282d; background: rgb(192 40 45 / .12); }
+.load-report ul { padding-left: 1.2rem; list-style: disc; overflow-wrap: anywhere; }
+.load-report code { opacity: .75; font-size: .9em; }
+.load-report th, .load-report td { padding: .2rem 1.2rem .2rem 0; text-align: left; }
+/* The word mark of the program; its colours as on the start page. */
+.fi-logo svg { display: block; height: 100%; }
+.fi-logo .block { fill: #0e7490; }
+.fi-logo .letter { fill: #fff; }
+/* The line at the bottom of the menu, and under the login. The logo as on the start page. */
+.credit { padding: .75rem 1.5rem 1rem; color: #5b626b; font-size: 12px; line-height: 1.5; }
+.dark .credit { color: #b3b9c0; }
+.fi-simple-page .credit { padding: 1.5rem 0 0; text-align: center; }
+.credit a:hover { text-decoration: underline; }
+.credit img { height: 24px; vertical-align: -4.07px; }
+.credit .on-light, .dark .credit .on-dark { display: inline; }
+.credit .on-dark, .dark .credit .on-light { display: none; }
+/* The way to the start page: the button, and next to it the list of the units. */
+.start-button { display: flex; border: 1px solid rgb(128 128 128 / .35); border-radius: .5rem; color: #0e7490; font-size: .875rem; font-weight: 500; }
+.dark .start-button { color: #4db8d4; }
+.start-button > a, .start-button .fi-dropdown-trigger button { display: flex; align-items: center; gap: .5rem; padding: .45rem .8rem; border-radius: calc(.5rem - 1px); white-space: nowrap; }
+.start-button .fi-dropdown-trigger button { height: 100%; padding-inline: .6rem; }
+.start-button .fi-dropdown-trigger { height: 100%; border-left: 1px solid rgb(128 128 128 / .35); }
+.start-button > a:hover, .start-button .fi-dropdown-trigger button:hover { background: rgb(128 128 128 / .12); }
+.start-button > a:focus-visible, .start-button .fi-dropdown-trigger button:focus-visible { outline: 2px solid currentcolor; outline-offset: 1px; }
+/* The handbooks. */
+.handbook-choice { display: flex; flex-wrap: wrap; gap: .5rem; }
+.handbook-choice a { padding: .45rem .9rem; border: 1px solid rgb(128 128 128 / .35); border-radius: .5rem; font-weight: 500; }
+.handbook-choice a:hover { background: rgb(128 128 128 / .12); }
+.handbook-choice a[aria-current] { border-color: #0e7490; background: #0e7490; color: #fff; }
+.handbook-page { display: grid; gap: 1.5rem; }
+.handbook { min-width: 0; max-width: 58rem; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 2rem; border: 1px solid rgb(128 128 128 / .25); border-radius: .75rem; background: #fff; font-size: 1.05rem; line-height: 1.6; overflow-wrap: anywhere; }
+.dark .handbook { background: #18181b; }
+.handbook > * + * { margin-top: .8rem; }
+.handbook :is(h1, h2, h3) { scroll-margin-top: 5rem; font-weight: 600; line-height: 1.3; }
+.handbook h1 { font-size: 1.6rem; }
+.handbook h2 { margin-top: 2rem; font-size: 1.3rem; }
+.handbook h3 { margin-top: 1.5rem; font-size: 1.1rem; }
+.handbook :is(ul, ol) { padding-left: 1.4rem; list-style: disc; }
+.handbook ol { list-style: decimal; }
+.handbook li + li { margin-top: .3rem; }
+.handbook a, .handbook-contents a { color: #0e7490; }
+.dark :is(.handbook, .handbook-contents) a { color: #4db8d4; }
+.handbook a { text-decoration: underline; }
+.handbook-contents a:hover { text-decoration: underline; }
+.handbook img { max-width: 100%; height: auto; border: 1px solid rgb(128 128 128 / .35); border-radius: .5rem; }
+.handbook :not(pre) > code { padding: .1rem .3rem; border-radius: 4px; background: rgb(128 128 128 / .16); font-size: .92em; }
+.handbook pre { padding: .8rem 1rem; border-radius: .5rem; background: rgb(128 128 128 / .14); font-size: .9em; line-height: 1.5; overflow-x: auto; overflow-wrap: normal; }
+.handbook table { display: block; overflow-x: auto; overflow-wrap: normal; }
+.handbook :is(th, td) { min-width: 8rem; padding: .4rem .9rem .4rem 0; border-bottom: 1px solid rgb(128 128 128 / .25); text-align: left; vertical-align: top; }
+.handbook-contents { display: grid; align-content: start; gap: .35rem; font-size: .95rem; }
+@media (min-width: 1200px) {
+    .handbook-page { grid-template-columns: minmax(0, 58rem) minmax(11rem, 1fr); }
+    .handbook-contents { position: sticky; top: 5rem; align-self: start; }
+}
+@media (max-width: 1199px) {
+    .handbook-contents { order: -1; }
+}

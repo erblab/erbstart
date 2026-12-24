@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Uploads an empty image, then looks whether a stranger, without logging in, could get it. Run before anything real is
+# uploaded. Usage: bin/check-registry ghcr.io/owner/name tag
+set -euo pipefail
+image="$1" tag="$2" name="${1#ghcr.io/}"
+
+printf 'FROM scratch\nLABEL purpose="empty, only shows whether the images here are private"\n' | docker build -q -t "$image:$tag" - >/dev/null
+docker push -q "$image:$tag"
+
+token=$(curl -s "https://ghcr.io/token?service=ghcr.io&scope=repository:$name:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' "https://ghcr.io/v2/$name/manifests/$tag")
+case "$code" in
+    401|403|404) echo "✓ $image is private: a stranger gets $code." ;;
+    *) echo "✗ $image is not private: a stranger gets $code. Nothing else was uploaded."; exit 1 ;;
+esac
