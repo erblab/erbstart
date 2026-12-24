@@ -207,7 +207,7 @@ Everything that belongs to an installation is in one folder, `/var/lib/erbstart`
 | `docker/start.sh` | the start of the container. If there are pages already, they are served at once and the update runs next to them |
 | `install/` | samples for the user: two `compose.yml`, Apache, nginx |
 | `bin/build-release` | builds both from what is committed; the ZIP and its checksum go into `dist/` |
-| `tests/packages/probe.py` | installs a package on a clean computer with nothing but the commands of `docs/en/installation.md`, then updates it, tries a faulty and a killed update, and restores |
+| `tests/packages/probe.py` | installs a package on a clean computer with nothing but the commands of `docs/en/installation.md`, then updates it, tries a faulty and a killed update, restores, and removes it |
 | `tests/pictures/make.sh` | takes the pictures of the handbooks again, from the built image; it also looks after half-written forms, and fails if something is loaded from outside, a script has an error, or a word is cut in the menu |
 | `.github/workflows/release.yml` | the release |
 

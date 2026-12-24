@@ -5,7 +5,7 @@ Usage: tests/packages/probe.py docker|apache|nginx      after bin/build-release
 
 The computer is a throwaway container: a Debian 13 with nothing on it, or one that has Docker and nothing else. The
 commands are read out of the guide and run as they stand, so what is missing from the guide fails here. Then come a new
-version, a faulty one, one killed in the middle, and putting back a backup. The content is invented.
+version, a faulty one, one killed in the middle, putting back a backup, and in the end removing it all. The content is invented.
 """
 import json, os, pathlib, pty, re, secrets, select, signal, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
@@ -294,6 +294,8 @@ def probe():
     if KIND == 'docker':
         behind_traefik()
 
+    removed()
+
 
 def leads_back(address, headers={}):
     """Whether the styles, the scripts and the requests of the login page go to the address that the visitor has opened."""
@@ -344,6 +346,16 @@ def behind_traefik():
     visit = lambda path: on(f'docker run --rm --network visitors --entrypoint curl {IMAGE}:{VERSION} -sik --resolve start.example.com:443:203.0.113.2 https://start.example.com{path}', check=False).stdout
     check('behind Traefik by the sample of the guide the visitor gets the own unit', wait_for(lambda: 'Blue warehouse' in visit('/'), 20), visit('/'))
     check('and over https the cookie is only for https', re.search(r'(?i)set-cookie: erbstart-session=.*secure', visit('/admin/login')) is not None, visit('/admin/login')[:1500])
+
+
+def removed():
+    """Nothing is left of it, and what else runs there goes on."""
+    follow(commands('Remove with Docker' if KIND == 'docker' else 'Remove with the ZIP'))
+    if KIND == 'docker':
+        left = on('docker ps -aq --filter name=erbstart; docker volume ls -q --filter name=erbstart; docker network ls -q --filter name=erbstart; ls -d /srv/erbstart', check=False).stdout
+    else:
+        left = on(f'ls -d /var/www/erbstart* /var/lib/erbstart /etc/{KIND}*/sites-*/erbstart* 2>/dev/null; systemctl is-active {KIND}{"2" if KIND == "apache" else ""} | grep -vx active', check=False).stdout
+    check('it is removed by the guide', left.replace('ls: /srv/erbstart: No such file or directory', '').strip() == '' and 'erbstart' not in get('/')[1], left)
 
 
 with tempfile.TemporaryDirectory() as TEMP:
