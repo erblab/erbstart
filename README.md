@@ -5,7 +5,7 @@
 A start page built from one shared collection of links: for a home, a team or a whole company.
 Visitors do not log in. The program recognises the network their computer is on and shows the links of their own unit.
 
-What it is for, with pictures: **[start.erb.hu](https://start.erb.hu/en/)**
+What it is for, with sample pages: **[start.erb.hu](https://start.erb.hu/en/)**
 
 ![The start page](docs/en/pictures/start-page.png)
 
@@ -52,7 +52,7 @@ In the repository there are also the typefaces [Barlow](public/fonts/barlow/OFL.
 
 Kezdőlap egy közös linktárból: otthonra, csapatnak vagy egy egész cégnek. A látogató belépés nélkül, a gépe hálózata alapján a saját részlege linkjeit látja. A linkeket szerkesztők kezelik, élő előnézettel; minden módosítás naplóba kerül, a törölt tétel visszaállítható. Állítható a logó, a szín, a betű és a sötét mód. Egyetlen konténer vagy egyetlen ZIP, külső szolgáltatás és háttérfolyamat nélkül.
 
-Bemutató képekkel: **[start.erb.hu](https://start.erb.hu)**
+Bemutató mintákkal: **[start.erb.hu](https://start.erb.hu)**
 
 - [Telepítés, frissítés, mentés, visszaállítás](docs/hu/installation.md): Dockerrel (ajánlott) vagy ZIP-ből, Apache vagy nginx mellé
 - [Szerkesztői kézikönyv](docs/hu/editor.md)
