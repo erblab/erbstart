@@ -48,7 +48,7 @@ In the repository there are also the typefaces [Barlow](public/fonts/barlow/OFL.
 
 ## Magyarul
 
-*Minden link, már a kezdőlapon.*
+*Minden link a helyén.*
 
 Kezdőlap egy közös linktárból: otthonra, csapatnak vagy egy egész cégnek. A látogató belépés nélkül, a gépe hálózata alapján a saját részlege linkjeit látja. A linkeket szerkesztők kezelik, élő előnézettel; minden módosítás naplóba kerül, a törölt tétel visszaállítható. Állítható a logó, a szín, a betű és a sötét mód. Egyetlen konténer vagy egyetlen ZIP, külső szolgáltatás és háttérfolyamat nélkül.
 
